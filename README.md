@@ -86,6 +86,14 @@ For Google Sign-In and email-based password recovery, configure the required cre
 
 OnTrack aims to provide a simple, organized, and efficient platform for managing projects and tasks in one place.
 
+## 🌐 Live Demo
+
+**Try OnTrack here:** https://ontrack-project.onrender.com/
+
+OnTrack is deployed using Render with a Neon PostgreSQL database.
+
+*Note: The free Render service may take a little time to wake up after a period of inactivity.*
+
 **Your goals. Your pace. Your progress.**
 
 *One workspace. Every task. Always on track.*
