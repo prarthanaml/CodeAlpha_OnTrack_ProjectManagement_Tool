@@ -1,0 +1,217 @@
+
+{% load static %}
+{% load i18n %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Registration | OnTrack</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px 16px;
+            font-family: 'DM Sans', sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(117, 61, 255, .20), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(0, 145, 255, .17), transparent 35%),
+                linear-gradient(135deg, #04092f, #101b4a 55%, #171747);
+            color: white;
+        }
+
+        .signup-card {
+            width: 100%;
+            max-width: 510px;
+            padding: 42px;
+            border-radius: 25px;
+            text-align: center;
+            background: linear-gradient(145deg, #080f3d, #0b1548 65%, #101747);
+            border: 1px solid rgba(160, 139, 255, .35);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, .38);
+        }
+
+        .logo {
+            width: 100%;
+            max-width: 330px;
+            height: auto;
+            margin: 0 auto 30px;
+        }
+
+        h1 {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #b9c3e7;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .form-fields {
+            text-align: left;
+        }
+
+        .form-fields p {
+            margin-bottom: 17px;
+        }
+
+        .form-fields label {
+            display: block;
+            margin-bottom: 8px;
+            color: #dce2ff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-fields input,
+        .form-fields select,
+        .form-fields textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid rgba(170, 180, 230, .25);
+            border-radius: 10px;
+            background: #111d50;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-fields input:focus,
+        .form-fields select:focus,
+        .form-fields textarea:focus {
+            border-color: #8464ff;
+            box-shadow: 0 0 0 3px rgba(132, 100, 255, .15);
+        }
+
+        .form-fields ul.errorlist {
+            color: #ff9eaa;
+            font-size: 12px;
+            list-style: none;
+            margin: 6px 0;
+        }
+
+        .helptext {
+            display: block;
+            color: #8998c7;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .continue-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(105deg, #7652ed, #4169ed, #168ce9);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .25s ease;
+        }
+
+        .continue-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 91, 235, .3);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: #b8a8ff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: white;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #7887b8;
+            font-size: 10px;
+            letter-spacing: .5px;
+        }
+
+        @media (max-width: 550px) {
+            .signup-card {
+                padding: 32px 22px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="signup-card">
+
+        <img
+            src="{% static 'dashboard/images/ontrack-logo.png' %}"
+            alt="OnTrack"
+            class="logo"
+        >
+
+        <h1>Complete Your Registration</h1>
+
+        <p class="description">
+            You're almost there! Complete the required details
+            to create your OnTrack account.
+        </p>
+
+        <form method="post" action="">
+            {% csrf_token %}
+
+            <div class="form-fields">
+                {{ form.as_p }}
+            </div>
+
+            {% if redirect_field_value %}
+                <input
+                    type="hidden"
+                    name="{{ redirect_field_name }}"
+                    value="{{ redirect_field_value }}"
+                >
+            {% endif %}
+
+            <button type="submit" class="continue-button">
+                Complete Registration
+            </button>
+        </form>
+
+        <a href="{% url 'login' %}" class="back-link">
+            Back to OnTrack Login
+        </a>
+
+        <p class="footer">
+            YOUR GOALS. YOUR PACE. YOUR PROGRESS.
+        </p>
+
+    </main>
+
+</body>
+</html>

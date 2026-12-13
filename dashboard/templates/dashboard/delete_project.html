@@ -1,0 +1,146 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OnTrack | Delete Project</title>
+
+    <link rel="stylesheet" href="{% static 'dashboard/style.css' %}">
+
+    <style>
+        .delete-page {
+            max-width: 750px;
+            margin: 100px auto;
+            padding: 25px;
+        }
+
+        .delete-container {
+            background: white;
+            padding: 40px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        }
+
+        .delete-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #ffebeb;
+            color: #dc3545;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .delete-container h1 {
+            color: #202d4d;
+            margin-bottom: 12px;
+        }
+
+        .delete-container p {
+            color: #8994aa;
+            line-height: 1.6;
+        }
+
+        .project-name {
+            color: #202d4d;
+            font-weight: 700;
+        }
+
+        .warning-message {
+            color: #dc3545 !important;
+            font-weight: 600;
+        }
+
+        .delete-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .delete-button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 9px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .cancel-button {
+            background: #eef0f6;
+            color: #333;
+            padding: 13px 25px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .delete-page {
+                margin: 30px auto;
+                padding: 15px;
+            }
+
+            .delete-container {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="delete-page">
+
+    <div class="delete-container">
+
+        <div class="delete-icon">!</div>
+
+        <p class="eyebrow">PROJECT MANAGEMENT</p>
+
+        <h1>Delete Project?</h1>
+
+        <p>
+            Are you sure you want to delete
+            <span class="project-name">"{{ project.title }}"</span>?
+        </p>
+
+        <p class="warning-message">
+            Warning: All tasks associated with this project
+            will also be permanently deleted.
+        </p>
+
+        <p>This action cannot be undone.</p>
+
+        <div class="delete-actions">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <button type="submit" class="delete-button">
+                    Yes, Delete Project
+                </button>
+            </form>
+
+            <a href="{% url 'home' %}" class="cancel-button">
+                Cancel
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

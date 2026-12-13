@@ -1,0 +1,375 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}OnTrack | Calendar{% endblock %}
+
+{% block calendar_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .calendar-page {
+        max-width: 1250px;
+        margin: 32px auto;
+        padding: 20px;
+    }
+
+    .calendar-container {
+        background: #fff;
+        padding: 30px;
+        border: 1px solid #e9ebf5;
+        border-radius: 20px;
+        box-shadow: 0 12px 34px rgba(30, 42, 80, 0.07);
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .calendar-eyebrow {
+        margin: 0 0 7px;
+        color: #7169d8;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+    }
+
+    .calendar-header h1 {
+        color: #202b4b;
+        margin: 0 0 7px;
+        font-size: 27px;
+        font-weight: 750;
+    }
+
+    .calendar-header p:not(.calendar-eyebrow) {
+        color: #8994aa;
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .create-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #5868e9, #7658d8);
+        color: #fff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 5px 14px rgba(91, 99, 220, 0.2);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .create-button:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(91, 99, 220, 0.27);
+    }
+
+    .month-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin: 26px 0 18px;
+        padding: 14px 16px;
+        background: #f7f8ff;
+        border: 1px solid #eceeff;
+        border-radius: 13px;
+    }
+
+    .month-navigation {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .month-navigation h2 {
+        min-width: 175px;
+        margin: 0;
+        color: #263451;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    .nav-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid #e1e5ff;
+        border-radius: 9px;
+        background: #fff;
+        color: #5b63d8;
+        text-decoration: none;
+        font-size: 20px;
+        font-weight: 700;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .nav-button:hover {
+        background: #eceeff;
+        transform: translateY(-1px);
+    }
+
+    .calendar-hint {
+        color: #8994aa;
+        font-size: 12px;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        overflow: hidden;
+        border-top: 1px solid #e8ebf2;
+        border-left: 1px solid #e8ebf2;
+        border-radius: 11px;
+    }
+
+    .weekday {
+        padding: 13px 5px;
+        background: #f5f6fc;
+        color: #77829b;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .6px;
+        border-right: 1px solid #e8ebf2;
+        border-bottom: 1px solid #e8ebf2;
+    }
+
+    .calendar-day {
+        min-width: 0;
+        min-height: 125px;
+        padding: 9px;
+        background: #fff;
+        border-right: 1px solid #e8ebf2;
+        border-bottom: 1px solid #e8ebf2;
+        transition: background .2s ease;
+    }
+
+    .calendar-day:not(.empty-day):hover {
+        background: #fafaff;
+    }
+
+    .empty-day {
+        background: #fafbfe;
+    }
+
+    .day-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 29px;
+        height: 29px;
+        margin-bottom: 7px;
+        border-radius: 50%;
+        color: #34415e;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .today {
+        background: #f7f7ff;
+    }
+
+    .today .day-number {
+        background: linear-gradient(135deg, #5868e9, #7658d8);
+        color: #fff;
+        box-shadow: 0 3px 8px rgba(91, 99, 220, .22);
+    }
+
+    .task-label {
+        display: block;
+        margin: 4px 0;
+        padding: 6px 7px;
+        border-radius: 6px;
+        font-size: 10px;
+        line-height: 1.35;
+        font-weight: 650;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: filter .2s ease, transform .2s ease;
+    }
+
+    .task-label:hover {
+        filter: brightness(.97);
+        transform: translateX(2px);
+    }
+
+    .priority-low { background: #e8f5ed; color: #25804e; }
+    .priority-medium { background: #e9efff; color: #5269d9; }
+    .priority-high { background: #fff0e3; color: #c36a24; }
+    .priority-urgent { background: #ffebeb; color: #d93636; }
+
+    .calendar-legend {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+        padding-top: 17px;
+        border-top: 1px solid #edf0f6;
+        color: #68748b;
+        font-size: 12px;
+    }
+
+    .legend-title {
+        color: #34415e;
+        font-weight: 750;
+    }
+
+    .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+    }
+
+    @media (max-width: 760px) {
+        .calendar-page { margin: 14px auto; padding: 10px; }
+        .calendar-container { padding: 17px 12px; border-radius: 15px; }
+        .calendar-header h1 { font-size: 23px; }
+        .month-toolbar { align-items: flex-start; }
+        .month-navigation { width: 100%; justify-content: space-between; gap: 8px; }
+        .month-navigation h2 { min-width: 0; font-size: 16px; }
+        .calendar-grid { min-width: 560px; }
+        .calendar-scroll { overflow-x: auto; padding-bottom: 5px; }
+        .calendar-day { min-height: 100px; padding: 5px; }
+        .weekday { padding: 10px 3px; font-size: 10px; }
+        .task-label { padding: 4px; font-size: 9px; }
+        .calendar-legend { gap: 12px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="calendar-page">
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <div>
+                <p class="calendar-eyebrow">YOUR WORKSPACE</p>
+                <h1>Task Calendar</h1>
+                <p>View your tasks and deadlines month by month.</p>
+            </div>
+
+            <a href="{% url 'create_task' %}" class="create-button">
+                <span aria-hidden="true">＋</span> Create Task
+            </a>
+        </div>
+
+        <div class="month-toolbar">
+            <div class="month-navigation">
+                <a class="nav-button"
+                   href="?month={{ previous_month }}&amp;year={{ previous_year }}"
+                   aria-label="Previous month">&lt;</a>
+
+                <h2>{{ month_name }} {{ year }}</h2>
+
+                <a class="nav-button"
+                   href="?month={{ next_month }}&amp;year={{ next_year }}"
+                   aria-label="Next month">&gt;</a>
+            </div>
+            <span class="calendar-hint">Select a task to view or edit it.</span>
+        </div>
+
+        <div class="calendar-scroll">
+            <div class="calendar-grid">
+                <div class="weekday">MON</div>
+                <div class="weekday">TUE</div>
+                <div class="weekday">WED</div>
+                <div class="weekday">THU</div>
+                <div class="weekday">FRI</div>
+                <div class="weekday">SAT</div>
+                <div class="weekday">SUN</div>
+
+                {% for week in weeks %}
+                    {% for day in week %}
+                        <div class="calendar-day{% if not day.day %} empty-day{% endif %}{% if day.is_today %} today{% endif %}"
+                             {% if day.day %}data-calendar-date="{{ year }}-{{ month|stringformat:'02d' }}-{{ day.day|stringformat:'02d' }}"{% endif %}>
+                            {% if day.day %}
+                                <span class="day-number">{{ day.day }}</span>
+
+                                {% for task in day.tasks %}
+                                    <a href="{% url 'edit_task' task.id %}"
+                                       class="task-label priority-{{ task.priority }}"
+                                       title="{{ task.title }} — {{ task.get_priority_display }}">
+                                        {{ task.title }}
+                                    </a>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="calendar-legend">
+            <span class="legend-title">Priority:</span>
+            <span class="legend-item"><span class="legend-dot priority-low"></span> Low</span>
+            <span class="legend-item"><span class="legend-dot priority-medium"></span> Medium</span>
+            <span class="legend-item"><span class="legend-dot priority-high"></span> High</span>
+            <span class="legend-item"><span class="legend-dot priority-urgent"></span> Urgent</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Highlight today's calendar cell using the browser's local date.
+    (function () {
+        function updateTodayHighlight() {
+            document.querySelectorAll('.calendar-day.today').forEach(cell => {
+                cell.classList.remove('today');
+            });
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const today = `${year}-${month}-${day}`;
+
+            const todayCell = document.querySelector(
+                `.calendar-day[data-calendar-date="${today}"]`
+            );
+
+            if (todayCell) {
+                todayCell.classList.add('today');
+            }
+        }
+
+        updateTodayHighlight();
+
+        function scheduleMidnightUpdate() {
+            const now = new Date();
+            const nextMidnight = new Date(
+                now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1
+            );
+
+            window.setTimeout(function () {
+                updateTodayHighlight();
+                scheduleMidnightUpdate();
+            }, nextMidnight.getTime() - now.getTime());
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) updateTodayHighlight();
+        });
+
+        scheduleMidnightUpdate();
+    })();
+</script>
+{% endblock %}

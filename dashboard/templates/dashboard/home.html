@@ -1,0 +1,782 @@
+
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}OnTrack | Dashboard{% endblock %}
+
+{% block dashboard_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .project-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .project-actions form {
+        margin: 0;
+    }
+
+    .projects-panel {
+        scroll-margin-top: 24px;
+    }
+
+    .welcome-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 2;
+    }
+
+    @media (max-width: 700px) {
+        .welcome-actions {
+            justify-content: flex-start;
+            margin-top: 18px;
+        }
+    }
+
+    .edit-button,
+    .delete-button {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+    }
+
+    .edit-button {
+        background: #edf0ff;
+        color: #5269e8;
+    }
+
+    .edit-button:hover {
+        background: #dfe4ff;
+    }
+
+    .delete-button {
+        background: #fff0f0;
+        color: #d93636;
+    }
+
+    .delete-button:hover {
+        background: #ffe0e0;
+    }
+
+    @media (max-width: 600px) {
+        .project-actions {
+            margin-top: 10px;
+        }
+    }
+
+    .stat-card-link {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .stat-card-link:focus-visible {
+        outline: 3px solid rgba(82, 105, 232, .45);
+        outline-offset: 4px;
+    }
+
+    /* NOTIFICATION DROPDOWN */
+    .notification-wrapper { position: relative; }
+
+    .icon-button {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+
+    .notification-bell-icon {
+        display: block;
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        margin: 0;
+    }
+
+    .icon-button .notification-dot {
+        position: absolute !important;
+        top: 9px !important;
+        right: 9px !important;
+        left: auto !important;
+        bottom: auto !important;
+        transform: none !important;
+        margin: 0 !important;
+        z-index: 2;
+    }
+
+    .notification-panel {
+        display: none;
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        width: 350px;
+        max-width: calc(100vw - 30px);
+        max-height: 420px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #e8eaf2;
+        border-radius: 15px;
+        padding: 16px;
+        box-shadow: 0 15px 40px rgba(20, 35, 70, 0.16);
+        z-index: 1000;
+    }
+
+    .notification-panel.open { display: block; }
+    .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+    .notification-header h3 {
+        margin: 0;
+        font-size: 17px;
+        color: #202947;
+    }
+    .notification-count {
+        background: #eef0ff;
+        color: #5969dc;
+        border-radius: 20px;
+        padding: 4px 9px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .notification-item {
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 9px;
+        background: #f8f9fc;
+        border-left: 3px solid transparent;
+    }
+    .notification-item.unread {
+        background: #f0f3ff;
+        border-left-color: #6475e8;
+    }
+    .notification-item-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .notification-item-header strong {
+        display: block;
+        color: #252d49;
+        font-size: 13px;
+        min-width: 0;
+    }
+    .notification-time {
+        color: #9299aa;
+        font-size: 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .notification-unread-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #6475e8;
+        flex: 0 0 7px;
+        margin-left: 2px;
+    }
+    .notification-item:not(.unread) {
+        background: #ffffff;
+        border-left-color: transparent;
+    }
+    .notification-item p {
+        margin: 5px 0;
+        color: #687087;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+    .notification-item small {
+        color: #9299aa;
+        font-size: 11px;
+    }
+    .notification-item a,
+    .mark-read-button,
+    .mark-all-button {
+        color: #5969dc;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .notification-item a { margin-left: 8px; }
+    .mark-read-button,
+    .mark-all-button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 5px 0;
+    }
+    .notification-empty {
+        text-align: center;
+        color: #858da2;
+        padding: 25px 10px;
+        font-size: 13px;
+    }
+    [hidden] { display: none !important; }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- TOP BAR -->
+<header class="topbar">
+
+    <div class="mobile-brand">
+        <img src="{% static 'dashboard/images/ontrack-logo.png' %}"
+             alt="OnTrack">
+    </div>
+
+    <div class="page-heading">
+        <p class="eyebrow">YOUR WORKSPACE</p>
+
+        <h1>Dashboard</h1>
+
+        <p class="subheading">
+            Here's what's happening with your projects today.
+        </p>
+    </div>
+
+    <div class="topbar-actions">
+
+        <div class="notification-wrapper">
+            <button class="icon-button" type="button"
+                    id="notificationButton"
+                    aria-label="Notifications"
+                    aria-expanded="false">
+                <svg class="notification-bell-icon" xmlns="http://www.w3.org/2000/svg"
+                     width="21" height="21" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true" focusable="false">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                    <path d="M10 21h4"></path>
+                </svg>
+                <span class="notification-dot" id="notificationDot" hidden></span>
+            </button>
+
+            <div class="notification-panel" id="notificationPanel">
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+                    <span class="notification-count" id="notificationCount" hidden>0 new</span>
+                </div>
+
+                <form method="POST"
+                      action="{% url 'mark_all_notifications_read' %}"
+                      id="markAllNotificationsForm"
+                      hidden>
+                    {% csrf_token %}
+                    <button type="submit" class="mark-all-button">
+                        Mark all as read
+                    </button>
+                </form>
+
+                <div id="notificationList"
+                     data-read-url-template="{% url 'mark_notification_read' 0 %}">
+                    <p class="notification-empty">Loading notifications...</p>
+                </div>
+            </div>
+        </div>
+
+        <a class="top-profile" href="{% url 'profile' %}"
+           style="text-decoration: none; color: inherit;"
+           aria-label="Open My Profile">
+            <div class="profile-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div class="profile-name">
+                <strong>{{ request.user.username }}</strong>
+                <span>My Profile</span>
+            </div>
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- WELCOME BANNER -->
+<section class="welcome-banner">
+
+    <div class="welcome-copy">
+        <span class="welcome-kicker">WELCOME BACK!</span>
+
+        <h2>Let's get things done.</h2>
+
+        <p>
+            Bring your ideas, projects and daily tasks together in one place.
+        </p>
+    </div>
+
+    <div class="welcome-actions">
+        <a class="primary-button" href="{% url 'create_project' %}">
+            <span>＋</span> Create New Project
+        </a>
+
+        <a class="primary-button" href="{% url 'create_task' %}">
+            <span>＋</span> Create New Task
+        </a>
+    </div>
+
+    <div class="banner-orb orb-one"></div>
+    <div class="banner-orb orb-two"></div>
+
+</section>
+
+
+<!-- SUMMARY CARDS -->
+<section class="stats-grid" aria-label="Workspace statistics">
+
+    <!-- ACTIVE PROJECTS -->
+    <a class="stat-card stat-blue stat-card-link" href="{% url 'projects' %}?status=active" aria-label="View active projects">
+
+        <div class="stat-top">
+            <span class="stat-icon">▣</span>
+            <span class="stat-trend">Workspace</span>
+        </div>
+
+        <p class="stat-label">Active Projects</p>
+
+        <div class="stat-value">{{ active_projects }}</div>
+
+        <p class="stat-note">Projects currently active</p>
+
+    </a>
+
+
+    <!-- COMPLETED TASKS -->
+    <a class="stat-card stat-purple stat-card-link" href="{% url 'task_list' %}?status=completed" aria-label="View completed tasks">
+
+        <div class="stat-top">
+            <span class="stat-icon">☷</span>
+            <span class="stat-trend">On track</span>
+        </div>
+
+        <p class="stat-label">Completed Tasks</p>
+
+        <div class="stat-value">{{ completed_tasks }}</div>
+
+        <p class="stat-note">Tasks successfully completed</p>
+
+    </a>
+
+
+    <!-- OVERDUE TASKS -->
+    <a class="stat-card stat-coral stat-card-link" href="{% url 'task_list' %}?overdue=1" aria-label="View overdue tasks">
+
+        <div class="stat-top">
+            <span class="stat-icon">◷</span>
+            <span class="stat-trend">Needs attention</span>
+        </div>
+
+        <p class="stat-label">Overdue Tasks</p>
+
+        <div class="stat-value">{{ overdue_tasks }}</div>
+
+        <p class="stat-note">Tasks past their due date</p>
+
+    </a>
+
+
+    <!-- TOTAL TASKS -->
+    <a class="stat-card stat-green stat-card-link" href="{% url 'task_list' %}" aria-label="View all tasks">
+
+        <div class="stat-top">
+            <span class="stat-icon">↗</span>
+            <span class="stat-trend">All activity</span>
+        </div>
+
+        <p class="stat-label">Total Tasks</p>
+
+        <div class="stat-value">{{ total_tasks }}</div>
+
+        <p class="stat-note">Across all your projects</p>
+
+    </a>
+
+</section>
+
+
+<!-- PROJECTS AND TASKS SECTION -->
+<section class="content-grid">
+
+
+    <!-- RECENT PROJECTS -->
+    <article class="panel projects-panel" id="projects">
+
+        <div class="panel-heading">
+
+            <div>
+                <p class="eyebrow">YOUR WORK</p>
+
+                <h2>Recent Projects</h2>
+
+                <p class="panel-subtitle">
+                    A quick look at what you're building.
+                </p>
+            </div>
+
+            <a class="text-link" href="{% url 'projects' %}">
+                View all <span>→</span>
+            </a>
+
+        </div>
+
+
+        <!-- PROJECTS FROM DATABASE -->
+        {% for project in recent_projects %}
+
+        <div class="project-row">
+
+            <!-- PROJECT INITIAL -->
+            <div class="project-mark mark-blue">
+                {{ project.title|first|upper }}
+            </div>
+
+
+            <!-- PROJECT DETAILS -->
+            <div class="project-info">
+
+                <strong>{{ project.title }}</strong>
+
+                <span>
+                    {{ project.get_status_display }}
+                    · {{ project.tasks.count }} tasks
+                </span>
+
+            </div>
+
+
+            <!-- EDIT AND DELETE BUTTONS -->
+            <div class="project-actions">
+
+                <a href="{% url 'edit_project' project.id %}"
+                   class="edit-button">
+                    Edit
+                </a>
+
+                <a href="{% url 'delete_project' project.id %}"
+                   class="delete-button">
+                    Delete
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p>No projects available yet. Create your first project!</p>
+
+        {% endfor %}
+
+    </article>
+
+
+    <!-- RECENT TASKS -->
+    <article class="panel tasks-panel" id="tasks">
+
+        <div class="panel-heading">
+
+            <div>
+                <p class="eyebrow">STAY PRODUCTIVE</p>
+
+                <h2>Recent Tasks</h2>
+
+                <p class="panel-subtitle">
+                    Keep an eye on your next steps.
+                </p>
+            </div>
+
+            <a class="text-link" href="{% url 'task_list' %}">
+                View all <span>→</span>
+            </a>
+
+        </div>
+
+
+        <!-- TASKS FROM DATABASE -->
+        {% for task in recent_tasks %}
+
+        <div class="task-row">
+
+            <!-- TASK COMPLETION INDICATOR -->
+            {% if task.status == 'completed' %}
+
+                <span class="task-check checked">✓</span>
+
+            {% else %}
+
+                <span class="task-check"></span>
+
+            {% endif %}
+
+
+            <!-- TASK DETAILS -->
+            <div class="task-info">
+
+                <strong>{{ task.title }}</strong>
+
+                <span>{{ task.project.title }}</span>
+
+            </div>
+
+
+            <!-- TASK STATUS -->
+            {% if task.status == 'completed' %}
+
+                <span class="status status-done">
+                    {{ task.get_status_display }}
+                </span>
+
+            {% elif task.status == 'in_progress' %}
+
+                <span class="status status-progress">
+                    {{ task.get_status_display }}
+                </span>
+
+            {% else %}
+
+                <span class="status status-pending">
+                    {{ task.get_status_display }}
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <p>No tasks available yet. Add your first task!</p>
+
+        {% endfor %}
+
+    </article>
+
+</section>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <span>© 2026 OnTrack</span>
+
+    <span>
+        Plan clearly. Work smart. Stay on track.
+    </span>
+
+</footer>
+
+
+<script>
+    const notificationButton = document.getElementById('notificationButton');
+    const notificationPanel = document.getElementById('notificationPanel');
+
+    notificationButton.addEventListener('click', function () {
+        const isOpen = notificationPanel.classList.toggle('open');
+        notificationButton.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!notificationButton.contains(event.target) &&
+            !notificationPanel.contains(event.target)) {
+            notificationPanel.classList.remove('open');
+            notificationButton.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            notificationPanel.classList.remove('open');
+            notificationButton.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    const notificationList = document.getElementById('notificationList');
+    const notificationDot = document.getElementById('notificationDot');
+    const notificationCount = document.getElementById('notificationCount');
+    const markAllNotificationsForm =
+        document.getElementById('markAllNotificationsForm');
+
+    function getCookie(name) {
+        const cookie = document.cookie.split('; ')
+            .find(row => row.startsWith(name + '='));
+        return cookie ? decodeURIComponent(cookie.split('=')[1]) : '';
+    }
+
+    function formatNotificationTime(timestamp) {
+        if (!timestamp) return '';
+
+        const created = new Date(timestamp);
+        if (Number.isNaN(created.getTime())) return '';
+
+        const now = new Date();
+        const age = now.getTime() - created.getTime();
+
+        if (age >= 0 && age < 60000) {
+            return 'Just now';
+        }
+
+        const sameDay = created.getFullYear() === now.getFullYear() &&
+            created.getMonth() === now.getMonth() &&
+            created.getDate() === now.getDate();
+
+        if (sameDay) {
+            return created.toLocaleTimeString([], {
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        }
+
+        const yesterday = new Date(now);
+        yesterday.setDate(now.getDate() - 1);
+        const isYesterday = created.getFullYear() === yesterday.getFullYear() &&
+            created.getMonth() === yesterday.getMonth() &&
+            created.getDate() === yesterday.getDate();
+
+        if (isYesterday) return 'Yesterday';
+
+        const startOfWeek = new Date(now);
+        startOfWeek.setHours(0, 0, 0, 0);
+        startOfWeek.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+
+        if (created >= startOfWeek && created < now) {
+            return created.toLocaleDateString([], { weekday: 'long' });
+        }
+
+        return created.toLocaleDateString([], {
+            day: 'numeric',
+            month: 'short'
+        });
+    }
+
+    function refreshNotificationTimes() {
+        document.querySelectorAll('.notification-time[data-created]').forEach(time => {
+            time.textContent = formatNotificationTime(time.dataset.created);
+        });
+    }
+
+    function createNotificationElement(notification) {
+        const item = document.createElement('div');
+        item.className = 'notification-item' +
+            (notification.is_read ? '' : ' unread');
+
+        const header = document.createElement('div');
+        header.className = 'notification-item-header';
+
+        const title = document.createElement('strong');
+        title.textContent = notification.title || 'Notification';
+
+        const time = document.createElement('small');
+        time.className = 'notification-time';
+        time.dataset.created = notification.created_at || '';
+        time.textContent = formatNotificationTime(time.dataset.created);
+
+        header.append(title, time);
+
+        if (!notification.is_read) {
+            const unreadDot = document.createElement('span');
+            unreadDot.className = 'notification-unread-dot';
+            unreadDot.setAttribute('aria-label', 'Unread');
+            header.appendChild(unreadDot);
+        }
+
+        const message = document.createElement('p');
+        message.textContent = notification.message || '';
+
+        item.append(header, message);
+
+        if (notification.task_url) {
+            const taskLink = document.createElement('a');
+            taskLink.href = notification.task_url;
+            taskLink.textContent = 'View task';
+            item.appendChild(taskLink);
+        }
+
+        if (!notification.is_read) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = notificationList.dataset.readUrlTemplate
+                .replace('/0/', '/' + encodeURIComponent(notification.id) + '/');
+
+            const csrf = document.createElement('input');
+            csrf.type = 'hidden';
+            csrf.name = 'csrfmiddlewaretoken';
+            csrf.value = getCookie('csrftoken');
+
+            const button = document.createElement('button');
+            button.type = 'submit';
+            button.className = 'mark-read-button';
+            button.textContent = 'Mark as read';
+
+            form.append(csrf, button);
+            item.appendChild(form);
+        }
+
+        return item;
+    }
+
+    function updateNotificationPanel(notifications) {
+        notificationList.replaceChildren();
+
+        if (!notifications.length) {
+            const empty = document.createElement('p');
+            empty.className = 'notification-empty';
+            empty.textContent = "You're all caught up! No notifications yet.";
+            notificationList.appendChild(empty);
+            return;
+        }
+
+        notifications.forEach(notification => {
+            notificationList.appendChild(createNotificationElement(notification));
+        });
+    }
+
+    async function fetchNotifications() {
+        try {
+            const response = await fetch("{% url 'get_notifications' %}", {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                cache: 'no-store'
+            });
+
+            if (!response.ok) {
+                throw new Error('Could not fetch notifications');
+            }
+
+            const data = await response.json();
+            const unread = Number(data.unread_count) || 0;
+
+            notificationDot.hidden = unread === 0;
+            notificationCount.hidden = unread === 0;
+            markAllNotificationsForm.hidden = unread === 0;
+            notificationCount.textContent = unread + ' new';
+
+            updateNotificationPanel(data.notifications || []);
+        } catch (error) {
+            console.error('Notification update failed:', error);
+        }
+    }
+
+    fetchNotifications();
+    setInterval(fetchNotifications, 5000);
+    setInterval(refreshNotificationTimes, 15000);
+</script>
+
+{% endblock %}

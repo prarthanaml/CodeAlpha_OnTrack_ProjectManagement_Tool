@@ -1,0 +1,364 @@
+
+{% load static %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | OnTrack</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #07132f, #172b58, #31245e);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 590px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+        }
+
+        .brand-panel {
+            background: linear-gradient(145deg, #101d43, #25205b);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+            color: white;
+        }
+
+        .brand-panel img {
+            width: 100%;
+            max-width: 410px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .brand-panel p {
+            margin-top: 28px;
+            color: #d8ddf5;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .form-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 55px 48px;
+        }
+
+        .form-panel h1 {
+            color: #17264b;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7b849b;
+            margin-bottom: 35px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #293653;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dce1ed;
+            border-radius: 9px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #635bdf;
+            box-shadow: 0 0 0 3px rgba(99, 91, 223, 0.12);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #625bd5;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .error-message {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: #c0394a;
+            font-size: 13px;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(100deg, #6459e8, #377ce7);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(83, 102, 220, 0.25);
+        }
+
+        .register-link {
+            margin-top: 25px;
+            text-align: center;
+            color: #7b849b;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #5d58d9;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+
+        .social-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 16px;
+            color: #929bb0;
+            font-size: 12px;
+        }
+        .social-divider::before, .social-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e4e8f1;
+        }
+        .google-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 15px;
+            border: 1px solid #dce1ed;
+            border-radius: 9px;
+            background: #fff;
+            color: #293653;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .google-button:hover {
+            background: #f8f9fc;
+            border-color: #b9c3d8;
+        }
+        .google-icon {
+            width: 20px;
+            height: 20px;
+            display: block;
+            flex: 0 0 20px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 750px) {
+            .login-container {
+                max-width: 470px;
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                padding: 30px 25px;
+            }
+
+            .brand-panel img {
+                max-width: 300px;
+            }
+
+            .brand-panel p {
+                margin-top: 12px;
+            }
+
+            .form-panel {
+                padding: 38px 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <section class="brand-panel">
+        <img src="{% static 'dashboard/images/ontrack-logo.png' %}"
+             alt="OnTrack - Your goals. Your pace. Your progress.">
+
+        <p>
+            Plan smarter. Achieve more.<br>
+            One workspace. Every task. Always on track.
+        </p>
+    </section>
+
+    <section class="form-panel">
+
+        <h1>Welcome Back!</h1>
+        <p class="subtitle">Sign in to continue your productivity journey.</p>
+
+        {% if error_message %}
+            <div class="error-message">
+                {{ error_message }}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    value="{{ request.POST.email|default:'' }}"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword()"
+                        id="toggleButton">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+                        <div style="text-align: right; margin: -5px 0 18px;">
+                <a href="{% url 'account_reset_password' %}"
+                   style="color: #625bd5;
+                          font-size: 13px;
+                          font-weight: 600;
+                          text-decoration: none;">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <button type="submit" class="login-button">
+                Login to OnTrack
+            </button>
+
+        </form>
+
+        <div class="social-divider">OR CONTINUE WITH</div>
+        <a class="google-button" href="{% provider_login_url 'google' %}">
+            <img
+                src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                alt=""
+                class="google-icon"
+                aria-hidden="true"
+            >
+            Continue with Google
+        </a>
+
+        <p class="register-link">
+            Don't have an account?
+            <a href="{% url 'register' %}">Create Account</a>
+        </p>
+
+    </section>
+
+</div>
+
+<script>
+    function togglePassword() {
+        const password = document.getElementById('password');
+        const button = document.getElementById('toggleButton');
+
+        if (password.type === 'password') {
+            password.type = 'text';
+            button.textContent = 'Hide';
+        } else {
+            password.type = 'password';
+            button.textContent = 'Show';
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,630 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}OnTrack | Reports & Analytics{% endblock %}
+
+{% block reports_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* GENERAL LAYOUT */
+
+        .reports-page {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+
+        .reports-container {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .reports-heading {
+            margin-bottom: 30px;
+        }
+
+        .reports-heading h1 {
+            color: #202d4d;
+            margin: 8px 0;
+        }
+
+        .reports-heading p {
+            color: #8994aa;
+        }
+
+
+        /* OVERVIEW CARDS */
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .overview-card {
+            padding: 22px;
+            border-radius: 13px;
+            background: #f7f8fc;
+            border: 1px solid #edf0f5;
+        }
+
+        .overview-card p {
+            color: #8994aa;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .overview-card h2 {
+            color: #263451;
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .overview-card small {
+            display: block;
+            color: #8994aa;
+            margin-top: 8px;
+        }
+
+
+        /* ANALYTICS CARDS */
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .analytics-card {
+            padding: 25px;
+            border: 1px solid #edf0f5;
+            border-radius: 14px;
+            background: white;
+            min-width: 0;
+        }
+
+        .analytics-card h2 {
+            color: #263451;
+            font-size: 18px;
+            margin-bottom: 22px;
+        }
+
+
+        /* METRIC ROWS */
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0 8px;
+            color: #68748b;
+            font-size: 13px;
+        }
+
+        .metric-row strong {
+            color: #263451;
+        }
+
+
+        /* PROGRESS BARS */
+
+        .progress-track {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            appearance: none;
+            -webkit-appearance: none;
+            display: block;
+            width: 100%;
+            height: 9px;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #edf0f5;
+        }
+
+        .progress-bar::-webkit-progress-bar {
+            background: #edf0f5;
+            border-radius: 20px;
+        }
+
+        .progress-bar.blue::-webkit-progress-value {
+            background: #5269e8;
+        }
+
+        .progress-bar.green::-webkit-progress-value {
+            background: #36ad78;
+        }
+
+        .progress-bar.orange::-webkit-progress-value {
+            background: #e9a34b;
+        }
+
+        .progress-bar.red::-webkit-progress-value {
+            background: #e56b6b;
+        }
+
+        .progress-bar.purple::-webkit-progress-value {
+            background: #9871df;
+        }
+
+        .progress-bar.blue::-moz-progress-bar {
+            background: #5269e8;
+        }
+
+        .progress-bar.green::-moz-progress-bar {
+            background: #36ad78;
+        }
+
+        .progress-bar.orange::-moz-progress-bar {
+            background: #e9a34b;
+        }
+
+        .progress-bar.red::-moz-progress-bar {
+            background: #e56b6b;
+        }
+
+        .progress-bar.purple::-moz-progress-bar {
+            background: #9871df;
+        }
+
+
+        /* OVERALL COMPLETION */
+
+        .completion-section {
+            margin-top: 22px;
+            padding: 24px;
+            background: #f7f8ff;
+            border-radius: 14px;
+        }
+
+        .completion-section h2 {
+            color: #263451;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .completion-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #5269e8;
+            margin-bottom: 15px;
+        }
+
+        .completion-section .progress-bar {
+            height: 14px;
+        }
+
+
+        /* FOOTER */
+
+        .reports-footer {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #5269e8;
+            color: white;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .back-button:hover {
+            background: #4055cf;
+        }
+
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 850px) {
+            .overview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .reports-page {
+                padding: 12px;
+                margin: 15px auto;
+            }
+
+            .reports-container {
+                padding: 18px;
+            }
+
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .overview-card h2 {
+                font-size: 26px;
+            }
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+
+<div class="reports-page">
+
+    <div class="reports-container">
+
+        <!-- PAGE HEADING -->
+
+        <div class="reports-heading">
+
+            <p>YOUR WORKSPACE</p>
+
+            <h1>Reports & Analytics</h1>
+
+            <p>
+                Monitor your projects and track your productivity.
+            </p>
+
+        </div>
+
+
+        <!-- OVERVIEW CARDS -->
+
+        <div class="overview-grid">
+
+            <div class="overview-card">
+
+                <p>Total Projects</p>
+
+                <h2>{{ total_projects }}</h2>
+
+                <small>
+                    {{ active_projects }} Active Projects
+                </small>
+
+            </div>
+
+
+            <div class="overview-card">
+
+                <p>Total Tasks</p>
+
+                <h2>{{ total_tasks }}</h2>
+
+                <small>
+                    {{ completed_tasks }} Completed Tasks
+                </small>
+
+            </div>
+
+
+            <div class="overview-card">
+
+                <p>Overdue Tasks</p>
+
+                <h2>{{ overdue_tasks }}</h2>
+
+                <small>
+                    Tasks past their due date
+                </small>
+
+            </div>
+
+
+            <div class="overview-card">
+
+                <p>Completion Rate</p>
+
+                <h2>{{ completion_rate }}%</h2>
+
+                <small>
+                    Overall task completion
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- ANALYTICS SECTIONS -->
+
+        <div class="analytics-grid">
+
+
+            <!-- PROJECT STATUS OVERVIEW -->
+
+            <div class="analytics-card">
+
+                <h2>Project Status Overview</h2>
+
+
+                <div class="metric-row">
+
+                    <span>Active Projects</span>
+
+                    <strong>{{ active_projects }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar blue"
+                        value="{{ active_projects }}"
+                        max="{{ total_projects|default:1 }}">
+                    </progress>
+
+                </div>
+
+
+                <div class="metric-row">
+
+                    <span>Completed Projects</span>
+
+                    <strong>{{ completed_projects }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar green"
+                        value="{{ completed_projects }}"
+                        max="{{ total_projects|default:1 }}">
+                    </progress>
+
+                </div>
+
+
+                <div class="metric-row">
+
+                    <span>On Hold Projects</span>
+
+                    <strong>{{ on_hold_projects }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar orange"
+                        value="{{ on_hold_projects }}"
+                        max="{{ total_projects|default:1 }}">
+                    </progress>
+
+                </div>
+
+            </div>
+
+
+            <!-- TASK STATUS OVERVIEW -->
+
+            <div class="analytics-card">
+
+                <h2>Task Status Overview</h2>
+
+
+                <div class="metric-row">
+
+                    <span>Pending Tasks</span>
+
+                    <strong>{{ pending_tasks }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar orange"
+                        value="{{ pending_tasks }}"
+                        max="{{ total_tasks|default:1 }}">
+                    </progress>
+
+                </div>
+
+
+                <div class="metric-row">
+
+                    <span>In Progress Tasks</span>
+
+                    <strong>{{ in_progress_tasks }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar blue"
+                        value="{{ in_progress_tasks }}"
+                        max="{{ total_tasks|default:1 }}">
+                    </progress>
+
+                </div>
+
+
+                <div class="metric-row">
+
+                    <span>Completed Tasks</span>
+
+                    <strong>{{ completed_tasks }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar green"
+                        value="{{ completed_tasks }}"
+                        max="{{ total_tasks|default:1 }}">
+                    </progress>
+
+                </div>
+
+            </div>
+
+
+            <!-- TASK PRIORITY BREAKDOWN -->
+
+            <div class="analytics-card">
+
+                <h2>Task Priority Breakdown</h2>
+
+
+                <div class="metric-row">
+
+                    <span>Low Priority</span>
+
+                    <strong>{{ low_priority }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar green"
+                        value="{{ low_priority }}"
+                        max="{{ total_tasks|default:1 }}">
+                    </progress>
+
+                </div>
+
+
+                <div class="metric-row">
+
+                    <span>Medium Priority</span>
+
+                    <strong>{{ medium_priority }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar blue"
+                        value="{{ medium_priority }}"
+                        max="{{ total_tasks|default:1 }}">
+                    </progress>
+
+                </div>
+
+
+                <div class="metric-row">
+
+                    <span>High Priority</span>
+
+                    <strong>{{ high_priority }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar orange"
+                        value="{{ high_priority }}"
+                        max="{{ total_tasks|default:1 }}">
+                    </progress>
+
+                </div>
+
+
+                <div class="metric-row">
+
+                    <span>Urgent Priority</span>
+
+                    <strong>{{ urgent_priority }}</strong>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <progress
+                        class="progress-bar red"
+                        value="{{ urgent_priority }}"
+                        max="{{ total_tasks|default:1 }}">
+                    </progress>
+
+                </div>
+
+            </div>
+
+
+            <!-- OVERALL PROGRESS -->
+
+            <div class="analytics-card">
+
+                <h2>Overall Progress</h2>
+
+                <p style="color: #8994aa; font-size: 14px;">
+
+                    Percentage of tasks successfully completed.
+
+                </p>
+
+
+                <div class="completion-section">
+
+                    <div class="completion-value">
+
+                        {{ completion_rate }}%
+
+                    </div>
+
+
+                    <div class="progress-track">
+
+                        <progress
+                            class="progress-bar green"
+                            value="{{ completed_tasks }}"
+                            max="{{ total_tasks|default:1 }}">
+                        </progress>
+
+                    </div>
+
+
+                    <div class="metric-row">
+
+                        <span>Completed</span>
+
+                        <strong>
+                            {{ completed_tasks }} / {{ total_tasks }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="reports-footer">
+
+            <a href="{% url 'home' %}" class="back-button">
+
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

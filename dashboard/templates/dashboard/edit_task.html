@@ -1,0 +1,199 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}OnTrack | Edit Task{% endblock %}
+
+{% block tasks_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .task-page {
+        max-width: 850px;
+        margin: 35px auto;
+        padding: 20px;
+    }
+
+    .task-form-container {
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(20, 35, 70, 0.08);
+    }
+
+    .form-heading {
+        margin-bottom: 28px;
+    }
+
+    .form-heading h1 {
+        margin: 0 0 8px;
+        color: #202d4d;
+    }
+
+    .form-heading > p:last-child {
+        color: #687087;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 9px;
+        font-weight: 600;
+        color: #202d4d;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #dce1eb;
+        border-radius: 9px;
+        font-size: 15px;
+        box-sizing: border-box;
+        font-family: inherit;
+        background: #ffffff;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #6478ed;
+        box-shadow: 0 0 0 3px rgba(100, 120, 237, 0.12);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .submit-button,
+    .cancel-button {
+        display: inline-block;
+        padding: 13px 25px;
+        border-radius: 9px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .submit-button {
+        background: linear-gradient(135deg, #5269e8, #7653d6);
+        color: #ffffff;
+        border: none;
+    }
+
+    .submit-button:hover {
+        filter: brightness(0.96);
+    }
+
+    .cancel-button {
+        background: #eef0f6;
+        color: #333;
+    }
+
+    .error-message {
+        color: #d93636;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    @media (max-width: 600px) {
+        .task-page {
+            margin: 20px auto;
+            padding: 12px;
+        }
+
+        .task-form-container {
+            padding: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="task-page">
+    <div class="task-form-container">
+
+        <div class="form-heading">
+            <p class="eyebrow">TASK MANAGEMENT</p>
+            <h1>Edit Task</h1>
+            <p>Update your task details and keep your work organised.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.project.id_for_label }}">Select Project</label>
+                {{ form.project }}
+                {% for error in form.project.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Task Title</label>
+                {{ form.title }}
+                {% for error in form.title.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Task Description</label>
+                {{ form.description }}
+                {% for error in form.description.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.priority.id_for_label }}">Task Priority</label>
+                {{ form.priority }}
+                {% for error in form.priority.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.status.id_for_label }}">Task Status</label>
+                {{ form.status }}
+                {% for error in form.status.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.due_date.id_for_label }}">Due Date</label>
+                {{ form.due_date }}
+                {% for error in form.due_date.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-button">Save Changes</button>
+                <a href="{% url 'task_list' %}" class="cancel-button">Cancel</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

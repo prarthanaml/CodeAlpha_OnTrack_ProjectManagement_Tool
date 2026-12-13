@@ -1,0 +1,222 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}OnTrack | Create Project{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-page {
+        width: 100%;
+        max-width: 850px;
+        margin: 28px auto;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .form-container {
+        background: #ffffff;
+        padding: 35px;
+        border: 1px solid #e8ebf5;
+        border-radius: 18px;
+        box-shadow: 0 12px 35px rgba(25, 35, 75, 0.08);
+    }
+
+    .form-heading {
+        margin-bottom: 28px;
+    }
+
+    .form-heading h1 {
+        margin: 0 0 8px;
+        color: #202b49;
+    }
+
+    .form-heading p:last-child {
+        color: #77819a;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 9px;
+        color: #35405c;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        display: block;
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #dce1eb;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #26324d;
+        font-size: 15px;
+        box-sizing: border-box;
+        font-family: inherit;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #6478ed;
+        box-shadow: 0 0 0 3px rgba(100, 120, 237, 0.12);
+    }
+
+    .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .submit-button,
+    .cancel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 12px 25px;
+        border-radius: 9px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        box-sizing: border-box;
+        cursor: pointer;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .submit-button {
+        background: linear-gradient(105deg, #456ce8, #6552dc);
+        color: #ffffff;
+        border: none;
+    }
+
+    .submit-button:hover {
+        background: linear-gradient(105deg, #3d60d5, #5745c8);
+        transform: translateY(-1px);
+    }
+
+    .cancel-button {
+        background: #eef0f8;
+        color: #48536e;
+    }
+
+    .cancel-button:hover {
+        background: #e2e6f2;
+    }
+
+    .error-message,
+    .form-group ul.errorlist {
+        color: #d93636;
+        font-size: 13px;
+        margin: 7px 0 0;
+        padding-left: 18px;
+    }
+
+    @media (max-width: 600px) {
+        .create-page {
+            margin: 12px auto;
+            padding: 8px;
+        }
+
+        .form-container {
+            padding: 22px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .submit-button,
+        .cancel-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block projects_active %}active{% endblock %}
+
+{% block content %}
+<div class="create-page">
+    <div class="form-container">
+        <div class="form-heading">
+            <p class="eyebrow">PROJECT MANAGEMENT</p>
+            <h1>Create New Project</h1>
+            <p>
+                Organise your ideas, set deadlines and bring your
+                next project to life.
+            </p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Project Title</label>
+                {{ form.title }}
+                {% for error in form.title.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Project Description</label>
+                {{ form.description }}
+                {% for error in form.description.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.status.id_for_label }}">Project Status</label>
+                {{ form.status }}
+                {% for error in form.status.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.start_date.id_for_label }}">Start Date</label>
+                {{ form.start_date }}
+                {% for error in form.start_date.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.due_date.id_for_label }}">Due Date</label>
+                {{ form.due_date }}
+                {% for error in form.due_date.errors %}
+                    <p class="error-message">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-button">Create Project</button>
+                <a href="{% url 'projects' %}" class="cancel-button">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

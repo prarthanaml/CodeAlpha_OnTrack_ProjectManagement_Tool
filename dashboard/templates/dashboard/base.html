@@ -1,0 +1,494 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}OnTrack{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'dashboard/style.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-width: 320px;
+            background: #f4f6fc;
+        }
+
+        .app-shell {
+            min-height: 100vh;
+        }
+
+
+        /* FLOWING BRAND AREA */
+        .brand-wrap {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 126px;
+            margin: 0 auto;
+            padding: 12px 8px 24px;
+            overflow: hidden;
+            border-radius: 18px;
+            background: transparent;
+            box-shadow: none;
+            width: 100%;
+            
+        }
+
+        
+/* CONSISTENT ONTRACK LOGO — ALL PAGES */
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 110px;
+    margin: 0 0 42px;
+    padding: 0;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: visible;
+}
+
+.brand img {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    height: 110px;
+    padding: 0;
+    object-fit: contain;
+    background: transparent;
+    filter: none;
+}
+
+
+        .brand-motto {
+            position: relative;
+            z-index: 1;
+            margin: 1px 0 0;
+            color: #c6d1f5;
+            font-family: "DM Sans", "Segoe UI", sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.05px;
+            text-align: center;
+            line-height: 1.5;
+            opacity: .92;
+        }
+
+        .brand-accent {
+            position: absolute;
+            z-index: -1;
+            display: block;
+            border-radius: 999px;
+            pointer-events: none;
+            filter: blur(1px);
+        }
+
+        .brand-accent-one {
+            width: 118px;
+            height: 34px;
+            top: 14px;
+            left: -52px;
+            background: rgba(91, 117, 226, .13);
+            transform: rotate(-28deg);
+        }
+
+        .brand-accent-two {
+            width: 105px;
+            height: 28px;
+            right: -45px;
+            bottom: 19px;
+            background: rgba(172, 100, 226, .13);
+            transform: rotate(-28deg);
+        }
+
+        .brand:hover img {
+            transform: translateY(-1px);
+            transition: transform .25s ease, filter .25s ease;
+            filter: drop-shadow(0 7px 16px rgba(5, 12, 34, .28));
+        }
+
+        /* FIXED SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 258px;
+            height: 100vh;
+            min-height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+
+            display: flex;
+            flex-direction: column;
+
+            padding: 25px 18px 20px;
+            color: white;
+            background: #172343;
+        }
+
+/* SHARED ONTRACK LOGO */
+.brand {
+    width: 100%;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin-bottom: 42px;
+    overflow: visible;
+}
+
+.brand img {
+    display: block;
+    width: 100%;
+    max-width: 230px;
+    height: 105px;
+    object-fit: contain;
+    background: transparent;
+    filter: drop-shadow(0 5px 13px rgba(5, 12, 34, .20));
+}
+
+
+        /* MAIN PAGE CONTENT */
+        .main-content {
+            margin-left: 258px;
+            min-height: 100vh;
+            width: calc(100% - 258px);
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 14px;
+            border-radius: 11px;
+            color: #bdc8df;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,.09);
+            color: white;
+        }
+
+        .nav-link.active {
+            color: white;
+            background: linear-gradient(105deg, #456ce8, #6552dc);
+        }
+
+        /* LOGOUT BUTTON — MATCHES THE SIDEBAR NAVIGATION */
+        .logout-form {
+            width: 100%;
+            margin: 10px 0 0;
+        }
+
+        .logout-button {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: rgba(255, 255, 255, .09);
+            color: #fff;
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 19px;
+        }
+
+        .sidebar-tip {
+            margin-top: auto;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main-content {
+                margin-left: 210px;
+                width: calc(100% - 210px);
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                min-height: auto;
+                position: relative;
+                padding: 12px 15px;
+            }
+
+            .brand-wrap {
+                width: 190px;
+                min-height: 91px;
+                margin: 0 auto 12px;
+                padding: 2px 8px 7px;
+            }
+
+            .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.brand img {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    object-fit: contain;
+    filter: contrast(1.12) saturate(1.08);
+}
+
+            .brand-motto {
+                font-size: 8px;
+                letter-spacing: .8px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 18px;
+            }
+
+            .sidebar-tip,
+            .sidebar-profile span {
+                    color: #bdc8df;
+                    font-size: 11px;
+            }
+
+            .profile-avatar {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #456ce8, #9b5de5);
+    font-weight: 700;
+}
+
+.profile-dots {
+    margin-left: auto;
+}
+
+            .navigation {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .nav-link {
+                padding: 10px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SHARED SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand-wrap">
+    <a class="brand" href="{% url 'home' %}" aria-label="OnTrack home">
+        <img
+            src="{% static 'dashboard/images/ontrack-logo.png' %}"
+            alt="OnTrack logo"
+        >
+    </a>
+</div>
+
+        <p class="menu-caption">WORKSPACE</p>
+
+        <nav class="navigation" aria-label="Main navigation">
+
+            <a class="nav-link {% block dashboard_active %}{% endblock %}"
+               href="{% url 'home' %}">
+                <span class="nav-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a class="nav-link {% block projects_active %}{% endblock %}"
+               href="{% url 'projects' %}">
+                <span class="nav-icon">▣</span>
+                <span>My Projects</span>
+            </a>
+
+            <a class="nav-link {% block tasks_active %}{% endblock %}"
+               href="{% url 'task_list' %}">
+                <span class="nav-icon">☷</span>
+                <span>My Tasks</span>
+            </a>
+
+            <a class="nav-link {% block calendar_active %}{% endblock %}"
+               href="{% url 'calendar' %}">
+                <span class="nav-icon">▦</span>
+                <span>Calendar</span>
+            </a>
+
+            <a class="nav-link {% block reports_active %}{% endblock %}"
+               href="{% url 'reports' %}">
+                <span class="nav-icon">▥</span>
+                <span>Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-tip">
+            <div class="tip-icon">✦</div>
+            <p class="tip-title">Stay on track</p>
+            <p class="tip-copy">
+                Small steps every day lead to big results.
+            </p>
+        </div>
+
+        
+<a href="{% url 'profile' %}" class="sidebar-profile"
+   style="text-decoration: none; color: white;">
+
+    <div class="profile-avatar">
+        {{ request.user.username|first|upper }}
+    </div>
+
+    <div>
+        <strong>{{ request.user.username }}</strong>
+        <span>My Profile</span>
+    </div>
+
+    <span class="profile-dots">✎</span>
+</a>
+
+        <form class="logout-form" method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="nav-link logout-button" type="submit">
+                <span class="nav-icon">↪</span>
+                <span>Log Out</span>
+            </button>
+        </form>
+
+
+    </aside>
+
+    <!-- PAGE CONTENT CHANGES HERE -->
+    <main class="main-content">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</div>
+
+<script>
+    // Detect the browser's time zone and keep Django's active time zone in sync.
+    (function () {
+        const userTimeZone =
+            Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        const cookieName = "ontrack_timezone=";
+        const existingCookie = document.cookie
+            .split("; ")
+            .find(cookie => cookie.startsWith(cookieName));
+
+        const existingTimeZone = existingCookie
+            ? decodeURIComponent(existingCookie.substring(cookieName.length))
+            : "";
+
+        if (existingTimeZone !== userTimeZone) {
+            document.cookie =
+                cookieName + encodeURIComponent(userTimeZone) +
+                "; path=/; max-age=31536000; SameSite=Lax";
+
+            // Reload once so Django receives the time-zone cookie
+            // before calculating dates such as the calendar's Today highlight.
+            window.location.reload();
+            return;
+        }
+
+        console.log("Detected time zone:", userTimeZone);
+    })();
+</script>
+
+
+<script>
+    // Update notification timestamps every minute
+    function updateNotificationTimes() {
+        document.querySelectorAll(".notification-time").forEach(element => {
+            const createdAt = new Date(element.dataset.created);
+
+            if (isNaN(createdAt.getTime())) return;
+
+            const seconds = Math.floor((Date.now() - createdAt.getTime()) / 1000);
+
+            let displayTime;
+
+            if (seconds < 60) {
+                displayTime = "Just now";
+            } else if (seconds < 3600) {
+                const minutes = Math.floor(seconds / 60);
+                displayTime = `${minutes} min ago`;
+            } else if (seconds < 86400) {
+                const hours = Math.floor(seconds / 3600);
+                displayTime = `${hours} hr ago`;
+            } else {
+                const days = Math.floor(seconds / 86400);
+                displayTime = days === 1 ? "Yesterday" : `${days} days ago`;
+            }
+
+            element.textContent = displayTime;
+        });
+    }
+
+    // Run immediately and then every minute
+    updateNotificationTimes();
+    setInterval(updateNotificationTimes, 60000);
+</script>
+
+
+</body>
+</html>

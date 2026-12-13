@@ -1,0 +1,325 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}OnTrack | All Tasks{% endblock %}
+
+{% block tasks_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tasks-page { width: 100%; min-width: 0; }
+
+    .tasks-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 26px;
+    }
+
+    .tasks-intro {
+        color: #8490a8;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 7px;
+    }
+
+    .task-filters {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+        padding: 15px;
+        border: 1px solid #edf0f6;
+        border-radius: 12px;
+        background: #fafbfe;
+    }
+
+    .task-filters input,
+    .task-filters select {
+        min-height: 40px;
+        padding: 10px 12px;
+        border: 1px solid #e2e6ef;
+        border-radius: 8px;
+        background: #fff;
+        color: #526079;
+        font: inherit;
+        font-size: 12px;
+        outline: none;
+        transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .task-filters input { flex: 1 1 220px; min-width: 180px; }
+    .task-filters select { flex: 0 1 155px; min-width: 135px; }
+
+    .task-filters input:focus,
+    .task-filters select:focus {
+        border-color: #7888ed;
+        box-shadow: 0 0 0 3px rgba(82, 105, 232, .10);
+    }
+
+    .filter-button {
+        min-height: 40px;
+        padding: 10px 17px;
+        border: 0;
+        border-radius: 8px;
+        background: #5269e8;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .18s ease, transform .18s ease;
+    }
+
+    .filter-button:hover { background: #4055cf; transform: translateY(-1px); }
+
+    .clear-button {
+        padding: 9px 7px;
+        color: #5269e8;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .task-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #edf0f6;
+        border-radius: 12px;
+    }
+
+    .task-table {
+        width: 100%;
+        min-width: 790px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .task-table th {
+        padding: 15px 14px;
+        background: #f7f8fc;
+        color: #8490a8;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: .55px;
+        white-space: nowrap;
+    }
+
+    .task-table td {
+        padding: 17px 14px;
+        border-bottom: 1px solid #edf0f6;
+        color: #526079;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .task-table tbody tr:last-child td { border-bottom: none; }
+    .task-table tbody tr:hover { background: #fbfcff; }
+
+    .task-title {
+        display: block;
+        color: #202b49;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .task-description {
+        display: block;
+        margin-top: 5px;
+        color: #8490a8;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: normal;
+    }
+
+    .task-project { color: #8490a8; font-size: 12px; }
+
+    .status, .priority {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-pending { color: #b67b26; background: #fff4df; }
+    .status-progress { color: #5269d9; background: #eaf0ff; }
+    .status-completed { color: #19885e; background: #e4f8ef; }
+
+    .priority-low { color: #25804e; background: #e8f5ed; }
+    .priority-medium { color: #5269d9; background: #eaf0ff; }
+    .priority-high { color: #c36a24; background: #fff0e3; }
+    .priority-urgent { color: #d93636; background: #fff0f0; }
+
+    .task-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .18s ease, transform .18s ease;
+    }
+
+    .action-edit { color: #5269e8; background: #edf0ff; }
+    .action-delete { color: #d93636; background: #fff0f0; }
+    .action-edit:hover { background: #dfe4ff; transform: translateY(-1px); }
+    .action-delete:hover { background: #ffe0e0; transform: translateY(-1px); }
+
+    .empty-state {
+        padding: 52px 18px;
+        color: #8490a8;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 8px;
+        color: #202b49;
+        font-size: 17px;
+    }
+
+    .empty-state p { margin: 0 0 18px; }
+
+    @media (max-width: 620px) {
+        .tasks-header { align-items: flex-start; flex-direction: column; }
+        .tasks-header .primary-button { width: 100%; justify-content: center; }
+        .task-filters { align-items: stretch; }
+        .task-filters input,
+        .task-filters select,
+        .filter-button { flex: 1 1 100%; width: 100%; }
+        .clear-button { align-self: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tasks-page">
+    <header class="topbar">
+        <div class="page-heading">
+            <p class="eyebrow">YOUR WORKSPACE</p>
+            <h1>{% if overdue_only %}Overdue Tasks{% elif selected_status == "completed" %}Completed Tasks{% else %}All Tasks{% endif %}</h1>
+            <p class="subheading">{% if overdue_only %}Review tasks that have passed their due dates.{% elif selected_status == "completed" %}Review the tasks you have successfully completed.{% else %}Keep track of everything you need to get done.{% endif %}</p>
+        </div>
+    </header>
+
+    <section class="panel">
+        <div class="tasks-header">
+            <div>
+                <p class="eyebrow">TASK MANAGEMENT</p>
+                <h2 style="margin-top: 7px;">Your Tasks</h2>
+                <p class="tasks-intro">{% if overdue_only %}These tasks are past their due dates and are not marked complete.{% elif selected_status == "completed" %}Your completed tasks across all projects.{% else %}Search, filter and manage your tasks in one place.{% endif %}</p>
+            </div>
+
+            <a class="primary-button" href="{% url 'create_task' %}">
+                <span>＋</span> Create New Task
+            </a>
+        </div>
+
+        <form method="GET" class="task-filters">
+            {% if overdue_only %}
+                <input type="hidden" name="overdue" value="1">
+            {% endif %}
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search tasks or projects..."
+                value="{{ search_query }}"
+            >
+
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="in_progress" {% if selected_status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+
+            <select name="priority">
+                <option value="">All Priorities</option>
+                <option value="low" {% if selected_priority == 'low' %}selected{% endif %}>Low</option>
+                <option value="medium" {% if selected_priority == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="high" {% if selected_priority == 'high' %}selected{% endif %}>High</option>
+                <option value="urgent" {% if selected_priority == 'urgent' %}selected{% endif %}>Urgent</option>
+            </select>
+
+            <button type="submit" class="filter-button">Apply Filters</button>
+            <a href="{% url 'task_list' %}" class="clear-button">Clear</a>
+        </form>
+
+        {% if tasks %}
+        <div class="task-table-wrapper">
+            <table class="task-table">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Project</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>
+                            <span class="task-title">{{ task.title }}</span>
+                            {% if task.description %}
+                                <span class="task-description">{{ task.description }}</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="task-project">{{ task.project.title }}</span></td>
+                        <td>
+                            <span class="priority priority-{{ task.priority }}">
+                                {{ task.get_priority_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if task.status == 'completed' %}
+                                <span class="status status-completed">{{ task.get_status_display }}</span>
+                            {% elif task.status == 'in_progress' %}
+                                <span class="status status-progress">{{ task.get_status_display }}</span>
+                            {% else %}
+                                <span class="status status-pending">{{ task.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if task.due_date %}
+                                {{ task.due_date|date:"d-m-Y" }}
+                            {% else %}
+                                Not set
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="task-actions">
+                                <a href="{% url 'edit_task' task.id %}" class="action-button action-edit">Edit</a>
+                                <a href="{% url 'delete_task' task.id %}" class="action-button action-delete">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No matching tasks found</h3>
+            <p>Try changing your search or filter selections.</p>
+            <a href="{% url 'task_list' %}" class="primary-button">Clear Filters</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

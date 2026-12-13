@@ -1,0 +1,213 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}OnTrack | My Projects{% endblock %}
+
+{% block projects_active %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .projects-page { width: 100%; min-width: 0; }
+
+    .projects-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 26px;
+    }
+
+    .projects-intro {
+        color: #8490a8;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 7px;
+    }
+
+    .projects-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #edf0f6;
+        border-radius: 12px;
+    }
+
+    .projects-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .projects-table th {
+        padding: 15px 14px;
+        background: #f7f8fc;
+        color: #8490a8;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: .55px;
+        white-space: nowrap;
+    }
+
+    .projects-table td {
+        padding: 17px 14px;
+        border-bottom: 1px solid #edf0f6;
+        color: #526079;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .projects-table tbody tr:last-child td { border-bottom: none; }
+    .projects-table tbody tr:hover { background: #fbfcff; }
+
+    .project-name {
+        display: block;
+        color: #202b49;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .project-description {
+        display: block;
+        max-width: 240px;
+        margin-top: 5px;
+        color: #929db1;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .project-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-active { color: #19885e; background: #e4f8ef; }
+    .status-completed { color: #4168c8; background: #eaf0ff; }
+    .status-on_hold { color: #b67b26; background: #fff4df; }
+
+    .project-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .edit-button, .delete-button {
+        display: inline-block;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .18s ease, transform .18s ease;
+    }
+
+    .edit-button { color: #5269e8; background: #edf0ff; }
+    .delete-button { color: #d93636; background: #fff0f0; }
+    .edit-button:hover { background: #dfe4ff; transform: translateY(-1px); }
+    .delete-button:hover { background: #ffe0e0; transform: translateY(-1px); }
+
+    .empty-projects {
+        padding: 52px 18px;
+        color: #8490a8;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .empty-projects h3 {
+        margin: 0 0 8px;
+        color: #202b49;
+        font-size: 17px;
+    }
+
+    .empty-projects p { margin: 0; }
+
+    @media (max-width: 620px) {
+        .projects-header { align-items: flex-start; flex-direction: column; }
+        .projects-header .primary-button { width: 100%; justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="projects-page">
+    <header class="topbar">
+        <div class="page-heading">
+            <p class="eyebrow">YOUR WORKSPACE</p>
+            <h1>My Projects</h1>
+            <p class="subheading">Manage and track all your projects in one place.</p>
+        </div>
+    </header>
+
+    <section class="panel">
+        <div class="projects-header">
+            <div>
+                <p class="eyebrow">PROJECT MANAGEMENT</p>
+                <h2 style="margin-top: 7px;">{% if selected_status == "active" %}Active Projects{% else %}All Projects{% endif %}</h2>
+                <p class="projects-intro">{% if selected_status == "active" %}View and manage your currently active projects.{% else %}View, edit and manage your projects.{% endif %}</p>
+            </div>
+
+            <a class="primary-button" href="{% url 'create_project' %}">
+                <span>＋</span> Create New Project
+            </a>
+        </div>
+
+        <div class="projects-table-wrapper">
+            <table class="projects-table">
+                <thead>
+                    <tr>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Tasks</th>
+                        <th>Start Date</th>
+                        <th>Due Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for project in projects %}
+                    <tr>
+                        <td>
+                            <span class="project-name">{{ project.title }}</span>
+                            <span class="project-description">{{ project.description|default:"No description provided."|truncatechars:75 }}</span>
+                        </td>
+                        <td>
+                            <span class="project-status status-{{ project.status }}">{{ project.get_status_display }}</span>
+                        </td>
+                        <td>{{ project.tasks.count }}</td>
+                        <td>{{ project.start_date|date:"d M Y"|default:"—" }}</td>
+                        <td>{{ project.due_date|date:"d M Y"|default:"—" }}</td>
+                        <td>
+                            <div class="project-actions">
+                                <a class="edit-button" href="{% url 'edit_project' project.id %}">Edit</a>
+                                <a class="delete-button" href="{% url 'delete_project' project.id %}">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-projects">
+                                <h3>No projects yet</h3>
+                                <p>Create your first project to get started.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <span>© 2026 OnTrack</span>
+        <span>Plan clearly. Work smart. Stay on track.</span>
+    </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,319 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}My Profile | OnTrack{% endblock %}
+
+{% block content %}
+
+<style>
+    .profile-page {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .profile-heading {
+        margin-bottom: 28px;
+    }
+
+    .profile-heading h1 {
+        color: #172343;
+        font-size: 28px;
+        margin: 0 0 8px;
+    }
+
+    .profile-heading p {
+        color: #7b8499;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .profile-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 8px 30px rgba(30, 45, 85, .07);
+    }
+
+    .profile-card-header {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding-bottom: 25px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #edf0f7;
+    }
+
+    .large-avatar {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #456ce8, #9b5de5);
+        color: white;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .profile-card-header h2 {
+        margin: 0 0 5px;
+        color: #172343;
+        font-size: 19px;
+    }
+
+    .profile-card-header p {
+        margin: 0;
+        color: #8991a4;
+        font-size: 13px;
+    }
+
+    .profile-form-group {
+        margin-bottom: 22px;
+    }
+
+    .profile-form-group label {
+        display: block;
+        margin-bottom: 9px;
+        color: #34405b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .profile-form-group input {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #dfe4ef;
+        border-radius: 10px;
+        outline: none;
+        font-size: 14px;
+        color: #26334f;
+        background: #fff;
+    }
+
+    .profile-form-group input:focus {
+        border-color: #5876e8;
+        box-shadow: 0 0 0 3px rgba(88, 118, 232, .10);
+    }
+
+    .profile-hint {
+        margin: 8px 0 0;
+        color: #8991a4;
+        font-size: 12px;
+    }
+
+    .profile-error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .profile-success {
+        padding: 13px 16px;
+        margin-bottom: 20px;
+        border-radius: 9px;
+        background: #e9f8ef;
+        color: #237a45;
+        font-size: 13px;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+        flex-wrap: wrap;
+    }
+
+    .save-profile-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 13px 22px;
+        background: linear-gradient(105deg, #456ce8, #6552dc);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .back-profile-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 13px 20px;
+        border-radius: 10px;
+        background: #f0f2f8;
+        color: #45516b;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .password-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 20px;
+    border-radius: 10px;
+    background: #eeeaff;
+    color: #6250d8;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.password-profile-btn:hover {
+    background: #e3ddff;
+}
+
+    @media (max-width: 600px) {
+        .profile-card {
+            padding: 20px;
+        }
+    }
+
+
+    /* PASSWORD & SECURITY SECTION */
+    .security-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 26px 30px;
+        margin-top: 22px;
+        box-shadow: 0 8px 30px rgba(30, 45, 85, .07);
+    }
+
+    .security-card h2 {
+        color: #172343;
+        font-size: 19px;
+        margin: 0 0 8px;
+    }
+
+    .security-card p {
+        color: #8991a4;
+        font-size: 13px;
+        margin: 0 0 18px;
+    }
+
+    .security-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 19px;
+        border-radius: 10px;
+        background: linear-gradient(105deg, #456ce8, #6552dc);
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: opacity .2s ease;
+    }
+
+    .security-action:hover {
+        opacity: .9;
+    }
+
+    @media (max-width: 600px) {
+        .security-card {
+            padding: 20px;
+        }
+    }
+
+
+
+</style>
+
+<div class="profile-page">
+
+    <div class="profile-heading">
+        <h1>My Profile</h1>
+        <p>Manage your OnTrack account information.</p>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="profile-card-header">
+            <div class="large-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div>
+                <h2>{{ request.user.username }}</h2>
+                <p>OnTrack Workspace Member</p>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="profile-success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="profile-form-group">
+                <label for="{{ form.username.id_for_label }}">
+                    Username
+                </label>
+
+                {{ form.username }}
+
+                <p class="profile-hint">
+                    Your username can be anything, but it must start
+                    with an English letter.
+                </p>
+
+                {% for error in form.username.errors %}
+                    <div class="profile-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="profile-form-group">
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    value="{{ request.user.email }}"
+                    readonly
+                >
+
+                <p class="profile-hint">
+                    Your registered email address cannot be changed here.
+                </p>
+            </div>
+
+            <div class="profile-actions">
+
+    <button type="submit" class="save-profile-btn">
+        Save Changes
+    </button>
+
+    {% if request.user.has_usable_password %}
+
+        <a href="{% url 'account_change_password' %}"
+           class="password-profile-btn">
+            Change Password
+        </a>
+
+    {% else %}
+
+        <a href="{% url 'ontrack_account_set_password' %}"
+           class="password-profile-btn">
+            Set Password
+        </a>
+
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="back-profile-btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
